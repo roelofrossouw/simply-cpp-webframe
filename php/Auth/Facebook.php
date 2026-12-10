@@ -40,11 +40,7 @@
         'state' => $this->NewState(),
       ];
       $Target = 'https://www.facebook.com/v21.0/dialog/oauth?' . http_build_query($Parameters, encoding_type: PHP_QUERY_RFC3986);
-      Config::LoadPage($Target, false);
-
-      $Button = new \BS\Button('Sign in with Facebook', Href: $Target);
-      $Button->Format->Margin(\BS\Side::All, \BS\PadSize::Pad4);
-      \Page::AddContent($Button);
+      $this->RedirectToProvider($Target);
     }
 
     protected function DoLogout(bool $Reload = true): void

@@ -44,11 +44,7 @@
         'state' => $this->NewState()
       ];
       $Target = $URL . '?' . http_build_query($Parameters);
-      \Config::LoadPage($Target, false);
-
-      $Button = new \BS\Button('Sign in with Google', Href: $Target);
-      $Button->Format->Margin(\BS\Side::All, \BS\PadSize::Pad4);
-      \Page::AddContent($Button);
+      $this->RedirectToProvider($Target);
     }
 
     protected function DoLogout(bool $Reload = true): void

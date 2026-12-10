@@ -492,6 +492,37 @@
       echo "Not implemented";
     }
 
+    /**
+     * Sends the browser to the provider's sign-in page, showing a message while that page loads: a spinner with "Taking
+     * you to <Title> to sign in…", and a link to continue by hand. With JavaScript the link shows only after 3 seconds,
+     * without it, it's there straight away. Works as a page of its own and loaded into the app.
+     *
+     * @param string $Target The provider's sign-in URL
+     */
+    protected function RedirectToProvider(string $Target): void
+    {
+      Config::LoadPage($Target, false);
+
+      $Message = new \HTML\Div();
+      $Message->AddClasses(['d-flex', 'align-items-center', 'gap-2']);
+      $Message->AddChild(new \BS\Spinner(Small: true, Label: 'Redirecting...'));
+      $Message->AddChild('Taking you to ' . static::TITLE . ' to sign in…');
+      $Alert = new \BS\Alert('Sign in with ' . static::TITLE, $Message, static::ICON);
+      $Alert->Color(\BS\Color::Light); // Show a slight background, like the "Signing you in..." message
+      $Alert->Format->Margin(Side::All, PadSize::Pad5);
+
+      $ID = 'sc-provider-fallback';
+      $Alert->AddChild($Fallback = new \HTML\Paragraph('If nothing happens in a few seconds, ', $ID));
+      $Fallback->AddClasses(['small', 'text-body-secondary', 'mt-3', 'mb-0']);
+      $Fallback->AddChild(new \HTML\Anchor('continue to ' . static::TITLE, $Target, IsLink: true));
+      $Fallback->AddChild('.');
+      // Right after the line, so it's hidden before the page shows (jQuery runs it once the content is in place)
+      $Alert->AddChild(new \HTML\Script("(function (line) { if (line) { line.classList.add('d-none');"
+        . " window.setTimeout(function () { line.classList.remove('d-none'); }, 3000); } })"
+        . "(document.getElementById('$ID'));"));
+      \Page::AddContent($Alert);
+    }
+
     public static function Shared(): self
     {
       return self::$Shared;

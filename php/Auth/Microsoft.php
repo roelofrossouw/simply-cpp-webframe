@@ -47,11 +47,7 @@
         'state' => $this->NewState(),
       ];
       $Target = self::Endpoint('authorize') . '?' . http_build_query($Parameters, encoding_type: PHP_QUERY_RFC3986);
-      Config::LoadPage($Target, false);
-
-      $Button = new \BS\Button('Sign in with Microsoft', Href: $Target);
-      $Button->Format->Margin(\BS\Side::All, \BS\PadSize::Pad4);
-      \Page::AddContent($Button);
+      $this->RedirectToProvider($Target);
     }
 
     protected function DoLogout(bool $Reload = true): void
