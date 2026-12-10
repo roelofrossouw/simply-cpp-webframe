@@ -121,12 +121,26 @@
     {
       $Head = new HTML\Head();
       $this->MetaTags($Head);
+      $this->Theme($Head);
       $Head->AddChild(new HTML\Title($this->Title));
       $this->OpenGraph($Head);
       $this->PWA($Head);
       $this->Icons($Head);
       $this->StyleLinks($Head);
       return $Head;
+    }
+
+    /**
+     * Light or dark from the start, also on pages of their own without js/app.js (e.g. the sign-in pages): the theme the
+     * user saved (localStorage 'theme', see setTheme() in app.js), else the system's, following it when it changes. In
+     * the head, so the page never shows light first.
+     */
+    private function Theme(HTML\Element $Parent): void
+    {
+      $Parent->AddChild(new HTML\Script("(function () { var dark = window.matchMedia('(prefers-color-scheme: dark)');"
+        . " function apply() { var saved = null; try { saved = localStorage.getItem('theme'); } catch (e) {}"
+        . " document.documentElement.setAttribute('data-bs-theme', saved && saved !== 'default' ? saved : (dark.matches ? 'dark' : 'light')); }"
+        . " apply(); dark.addEventListener('change', apply); })();"));
     }
 
     private function MetaTags(HTML\Element $Parent): void
