@@ -497,12 +497,13 @@
      * you to <Title> to sign in…", and a link to continue by hand. With JavaScript the link shows only after 3 seconds,
      * without it, it's there straight away. Works as a page of its own and loaded into the app.
      *
+     * The redirect runs after the message, once the browser has drawn it, so the message stays on screen while the
+     * provider's page loads. (A redirect before the page would leave before anything is drawn: a blank screen.)
+     *
      * @param string $Target The provider's sign-in URL
      */
     protected function RedirectToProvider(string $Target): void
     {
-      Config::LoadPage($Target, false);
-
       $Message = new \HTML\Div();
       $Message->AddClasses(['d-flex', 'align-items-center', 'gap-2']);
       $Message->AddChild(new \BS\Spinner(Small: true, Label: 'Redirecting...'));
@@ -520,6 +521,13 @@
       $Alert->AddChild(new \HTML\Script("(function (line) { if (line) { line.classList.add('d-none');"
         . " window.setTimeout(function () { line.classList.remove('d-none'); }, 3000); } })"
         . "(document.getElementById('$ID'));"));
+      // Leave once the message is drawn: two animation frames, then a moment more; a timer too, for a hidden tab
+      // where frames don't come. replace() keeps this page out of the history, so Back doesn't bounce to the provider.
+      $Alert->AddChild(new \HTML\Script("(function (target) { var gone = false;"
+        . " function go() { if (!gone) { gone = true; window.location.replace(target); } }"
+        . " if (window.requestAnimationFrame) { window.requestAnimationFrame(function () {"
+        . " window.requestAnimationFrame(function () { window.setTimeout(go, 50); }); }); }"
+        . " window.setTimeout(go, 400); })(" . json_encode($Target, JSON_HEX_TAG | JSON_HEX_AMP) . ");"));
       \Page::AddContent($Alert);
     }
 
