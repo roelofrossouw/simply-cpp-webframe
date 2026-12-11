@@ -136,8 +136,7 @@
       $Every = max(1, (int)ceil($Count / $Fit));
       for ($Index = 0; $Index < $Count; $Index += $Every)
       {
-        $Svg .= '<text class="sc-x-label" x="' . self::Coordinate($this->X($Index)) . '" y="' . self::Coordinate($this->Height - 8) . '" text-anchor="middle">' .
-          self::Escape($Texts[$Index]) . '</text>';
+        $Svg .= $this->XLabel($this->X($Index), $this->Height - 8, $Texts[$Index]);
       }
       return $Svg . '</g>';
     }
@@ -194,8 +193,7 @@
       $Svg = '';
       foreach (TimeTicks::Between($First, $Last, max(2, (int)floor($this->PlotWidth() / 70))) as [$Time, $Text])
       {
-        $Svg .= '<text class="sc-x-label" x="' . self::Coordinate($this->TimeX($Time)) . '" y="' . self::Coordinate($this->Height - 8) . '" text-anchor="middle">' .
-          self::Escape($Text) . '</text>';
+        $Svg .= $this->XLabel($this->TimeX($Time), $this->Height - 8, $Text);
       }
       return $Svg;
     }

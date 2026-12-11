@@ -693,3 +693,30 @@
   Check(preg_match_all('/<rect class="sc-bar"[^>]*fill="(#[0-9a-f]+)"/', $Html, $Fills) && $Fills[1] === ['#eb6834', '#2a78d6'], 'stacked bars: y (1) at the bottom, x (5) on top, colours by series');
   $Js = file_get_contents(__DIR__ . '/../php/Chart/standalone.js');
   Check(str_contains($Js, '(chart.order || chart.series.map((series, number) => number)).forEach'), 'the script stacks in the server\'s order');
+
+  // An x label that would run past the drawing's edge (the last month, centred on the plot's right edge) ends at it,
+  // so a panel with overflow: hidden or a PDF doesn't cut it ("Nov 202"); the others stay centred
+  $Months = [];
+  foreach (['Jan 2026', 'Mar 2026', 'May 2026', 'Jul 2026', 'Sep 2026', 'Nov 2026'] as $Index => $Month)
+  {
+    $Months[] = ['m' => $Month, 'v' => $Index + 1];
+  }
+  foreach (['line' => (new LineChart())->Size(583, 127), 'bar' => (new BarChart())->Size(583, 127)] as $Kind => $Chart)
+  {
+    $Html = (string)$Chart->FromRows($Months, 'm', 'v');
+    preg_match_all('/<text class="sc-x-label" x="([\d.]+)"[^>]* text-anchor="(\w+)">([^<]*)</', $Html, $Labels, PREG_SET_ORDER);
+    $Last = end($Labels);
+    $Width = 583;
+    $Inside = array_filter($Labels, fn(array $Label) => match ($Label[2])
+    {
+      'end' => (float)$Label[1] <= $Width,
+      'start' => (float)$Label[1] >= 0,
+      default => (float)$Label[1] + mb_strlen($Label[3]) * 6.2 / 2 <= $Width,
+    });
+    Check(count($Labels) >= 2 && count($Inside) === count($Labels), "$Kind chart: every x label inside the drawing");
+    if ($Kind === 'line')
+    {
+      Check($Last[3] === 'Nov 2026' && $Last[2] === 'end' && (float)$Last[1] === 582.0, 'line chart: the last month ends at the edge, not past it');
+      Check($Labels[1][2] === 'middle', 'line chart: the labels in between stay centred');
+    }
+  }

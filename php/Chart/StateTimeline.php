@@ -171,7 +171,7 @@
       $Svg .= '<g class="sc-axis" fill="#666">';
       foreach (TimeTicks::Between(min($this->Times), $this->End(), max(2, (int)floor($this->PlotWidth() / 70))) as [$Time, $Text])
       {
-        $Svg .= '<text class="sc-x-label" x="' . self::Coordinate($this->X($Time)) . '" y="' . self::Coordinate($this->Height - 8) . '" text-anchor="middle">' . self::Escape($Text) . '</text>';
+        $Svg .= $this->XLabel($this->X($Time), $this->Height - 8, $Text);
       }
       return $Svg . '</g>';
     }

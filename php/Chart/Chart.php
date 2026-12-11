@@ -1075,6 +1075,24 @@
       return rtrim(rtrim(number_format($Value, 2, '.', ''), '0'), '.') ?: '0';
     }
 
+    /**
+     * An x-axis label centred under $X, kept inside the drawing: one that would run past an edge (the last month's,
+     * centred on the plot's right edge) ends at that edge instead, so a container with overflow: hidden or a PDF
+     * doesn't cut it. Its width estimated at about 6.2 px a character (11 px text)
+     */
+    protected function XLabel(float $X, float $Y, string $Text): string
+    {
+      $Half = mb_strlen($Text) * 6.2 / 2;
+      [$At, $Anchor] = match (true)
+      {
+        $X + $Half > $this->Width - 1 => [$this->Width - 1, 'end'],
+        $X - $Half < 1 => [1, 'start'],
+        default => [$X, 'middle'],
+      };
+      return '<text class="sc-x-label" x="' . self::Coordinate($At) . '" y="' . self::Coordinate($Y) . '" text-anchor="' . $Anchor . '">' .
+        self::Escape($Text) . '</text>';
+    }
+
     protected static function Escape(string $Text): string
     {
       return htmlspecialchars($Text, ENT_QUOTES | ENT_SUBSTITUTE | ENT_XML1, 'UTF-8');

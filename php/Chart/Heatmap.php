@@ -192,8 +192,7 @@
       $Svg .= '<g class="sc-axis" fill="#666">';
       foreach (TimeTicks::Between($First, $End, max(2, (int)floor($this->PlotWidth() / 70))) as [$Time, $Text])
       {
-        $Svg .= '<text class="sc-x-label" x="' . self::Coordinate($this->Left + $this->PlotWidth() * ($Time - $First) / max(1, $End - $First)) . '" y="' .
-          self::Coordinate($this->Height - 8) . '" text-anchor="middle">' . self::Escape($Text) . '</text>';
+        $Svg .= $this->XLabel($this->Left + $this->PlotWidth() * ($Time - $First) / max(1, $End - $First), $this->Height - 8, $Text);
       }
       $Svg .= '</g>';
       return $Svg . $this->HoverArea($Cells, $Columns, $First, $Span);
